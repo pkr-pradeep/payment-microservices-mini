@@ -35,13 +35,13 @@ public class OrderController {
     }
 
     @GetMapping("/{id}")
-    public OrderResponse get(@PathVariable UUID id) {
+    public OrderResponse get(@PathVariable("id") UUID id) {
         return orderService.get(id);
     }
 
     @PutMapping("/{id}/status")
     public OrderResponse updateStatus(
-            @PathVariable UUID id, @Valid @RequestBody OrderStatusUpdateRequest request) {
+            @PathVariable("id") UUID id, @Valid @RequestBody OrderStatusUpdateRequest request) {
         return orderService.updateStatus(id, request.status());
     }
 }

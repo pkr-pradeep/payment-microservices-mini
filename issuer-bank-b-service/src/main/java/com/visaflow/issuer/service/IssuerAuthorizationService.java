@@ -60,7 +60,7 @@ public class IssuerAuthorizationService {
             return response(request, PaymentStatus.DECLINED, "AUTHORIZATION_LIMIT_EXCEEDED",
                     "Authorization exceeds this issuer's configured limit");
         }
-        AccountBalanceEntity balance = balances.findByAccount_Id(account.getId())
+        AccountBalanceEntity balance = balances.findByAccountIdForUpdate(account.getId())
                 .orElseThrow(() -> new IllegalStateException("Account balance is missing"));
         if (balance.getBalance().compareTo(request.amount()) < 0) {
             return response(request, PaymentStatus.DECLINED, "INSUFFICIENT_FUNDS", "Insufficient available balance");

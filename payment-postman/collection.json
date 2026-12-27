@@ -1,0 +1,90 @@
+{
+  "info": {
+    "_postman_id": "a6a71dd4-777b-4a3e-89ce-9ddfc647c8aa",
+    "name": "VISAFlow - Payment Microservices",
+    "description": "Requests for the eight VISAFlow services. Uses localhost ports from the repository README and extracts IDs from responses for follow-up requests. All tokens are simulated; do not use real card or banking data.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key":"orderBaseUrl","value":"http://localhost:8081"},
+    {"key":"acquirerBaseUrl","value":"http://localhost:8082"},
+    {"key":"paymentBaseUrl","value":"http://localhost:8083"},
+    {"key":"networkBaseUrl","value":"http://localhost:8084"},
+    {"key":"issuerABaseUrl","value":"http://localhost:8085"},
+    {"key":"issuerBBaseUrl","value":"http://localhost:8086"},
+    {"key":"notificationBaseUrl","value":"http://localhost:8087"},
+    {"key":"inventoryBaseUrl","value":"http://localhost:8088"},
+    {"key":"customerReference","value":"customer-demo-001"},
+    {"key":"productCode","value":"BOOK-1"},
+    {"key":"productName","value":"Java Architecture Book"},
+    {"key":"quantity","value":"2"},
+    {"key":"unitPrice","value":"12.50"},
+    {"key":"paymentTokenA","value":"SIM-A-demo-001"},
+    {"key":"paymentTokenB","value":"SIM-B-demo-001"},
+    {"key":"openingBalance","value":"250.00"},
+    {"key":"orderId","value":""},
+    {"key":"paymentId","value":""},
+    {"key":"transactionId","value":""},
+    {"key":"bankAccountId","value":""},
+    {"key":"reservationId","value":""}
+  ],
+  "item": [
+    {
+      "name": "01 - Merchant Order Service (8081)",
+      "item": [
+        {"name":"Create order","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"customerReference\": \"{{customerReference}}\",\n  \"items\": [\n    {\n      \"productCode\": \"{{productCode}}\",\n      \"quantity\": {{quantity}},\n      \"unitPrice\": {{unitPrice}}\n    }\n  ]\n}"},"url":{"raw":"{{orderBaseUrl}}/api/orders","host":["{{orderBaseUrl}}"],"path":["api","orders"]}},"event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Order created', () => pm.response.to.have.status(201));","const body = pm.response.json();","if (body.orderId) pm.collectionVariables.set('orderId', body.orderId);"]}}]},
+        {"name":"Get order by ID","request":{"method":"GET","header":[],"url":{"raw":"{{orderBaseUrl}}/api/orders/{{orderId}}","host":["{{orderBaseUrl}}"],"path":["api","orders","{{orderId}}"]}}},
+        {"name":"Update order status (internal/testing)","request":{"method":"PUT","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"status\": \"APPROVED\"\n}"},"url":{"raw":"{{orderBaseUrl}}/api/orders/{{orderId}}/status","host":["{{orderBaseUrl}}"],"path":["api","orders","{{orderId}}","status"]}}}
+      ]
+    },
+    {
+      "name":"02 - Acquirer Service (8082)",
+      "item":[
+        {"name":"Forward authorization to VISA Network","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"transactionId\": \"{{$guid}}\",\n  \"paymentToken\": \"{{paymentTokenA}}\",\n  \"amount\": 25.00\n}"},"url":{"raw":"{{acquirerBaseUrl}}/api/authorizations","host":["{{acquirerBaseUrl}}"],"path":["api","authorizations"]}}}
+      ]
+    },
+    {
+      "name":"03 - Merchant Payment Service (8083)",
+      "item":[
+        {"name":"Initiate payment for order","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"paymentToken\": \"{{paymentTokenA}}\"\n}"},"url":{"raw":"{{paymentBaseUrl}}/api/orders/{{orderId}}/payments","host":["{{paymentBaseUrl}}"],"path":["api","orders","{{orderId}}","payments"]}},"event":[{"listen":"test","script":{"type":"text/javascript","exec":["pm.test('Payment request accepted', () => pm.expect(pm.response.code).to.be.oneOf([201, 200]));","const body = pm.response.json();","if (body.paymentId) pm.collectionVariables.set('paymentId', body.paymentId);","if (body.transactionId) pm.collectionVariables.set('transactionId', body.transactionId);"]}}]},
+        {"name":"Get payment by ID","request":{"method":"GET","header":[],"url":{"raw":"{{paymentBaseUrl}}/api/payments/{{paymentId}}","host":["{{paymentBaseUrl}}"],"path":["api","payments","{{paymentId}}"]}}},
+        {"name":"Get payment by transaction ID","request":{"method":"GET","header":[],"url":{"raw":"{{paymentBaseUrl}}/api/transactions/{{transactionId}}","host":["{{paymentBaseUrl}}"],"path":["api","transactions","{{transactionId}}"]}}}
+      ]
+    },
+    {
+      "name":"04 - VISA Network Service (8084)",
+      "item":[
+        {"name":"Authorize / route to issuer","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"transactionId\": \"{{$guid}}\",\n  \"paymentToken\": \"{{paymentTokenA}}\",\n  \"amount\": 25.00\n}"},"url":{"raw":"{{networkBaseUrl}}/api/authorizations","host":["{{networkBaseUrl}}"],"path":["api","authorizations"]},"description":"Use SIM-A-... to route to Issuer Bank A; SIM-B-... routes to Issuer Bank B."}},
+        {"name":"Get network transaction","request":{"method":"GET","header":[],"url":{"raw":"{{networkBaseUrl}}/api/transactions/{{transactionId}}","host":["{{networkBaseUrl}}"],"path":["api","transactions","{{transactionId}}"]}}}
+      ]
+    },
+    {
+      "name":"05 - Issuer Bank A (8085)",
+      "item":[
+        {"name":"Create Bank A account","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"paymentToken\": \"{{paymentTokenA}}\",\n  \"openingBalance\": {{openingBalance}}\n}"},"url":{"raw":"{{issuerABaseUrl}}/api/accounts","host":["{{issuerABaseUrl}}"],"path":["api","accounts"]},"description":"Create this account once. Re-running with the same token may return 409 duplicate."},"event":[{"listen":"test","script":{"type":"text/javascript","exec":["if (pm.response.code === 201 || pm.response.code === 200) {","  const body = pm.response.json();","  if (body.accountId) pm.collectionVariables.set('bankAccountId', body.accountId);","}"]}}]},
+        {"name":"Direct issuer authorization (internal/testing)","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"transactionId\": \"{{$guid}}\",\n  \"paymentToken\": \"{{paymentTokenA}}\",\n  \"amount\": 25.00\n}"},"url":{"raw":"{{issuerABaseUrl}}/api/authorizations","host":["{{issuerABaseUrl}}"],"path":["api","authorizations"]}}}
+      ]
+    },
+    {
+      "name":"06 - Issuer Bank B (8086)",
+      "item":[
+        {"name":"Create Bank B account","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"paymentToken\": \"{{paymentTokenB}}\",\n  \"openingBalance\": {{openingBalance}}\n}"},"url":{"raw":"{{issuerBBaseUrl}}/api/accounts","host":["{{issuerBBaseUrl}}"],"path":["api","accounts"]},"description":"Create this account once. Re-running with the same token may return 409 duplicate."}},
+        {"name":"Direct issuer authorization (internal/testing)","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"transactionId\": \"{{$guid}}\",\n  \"paymentToken\": \"{{paymentTokenB}}\",\n  \"amount\": 25.00\n}"},"url":{"raw":"{{issuerBBaseUrl}}/api/authorizations","host":["{{issuerBBaseUrl}}"],"path":["api","authorizations"]}}}
+      ]
+    },
+    {
+      "name":"07 - Notification Service (8087)",
+      "item":[
+        {"name":"Create simulated notification","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"transactionId\": \"{{transactionId}}\",\n  \"destination\": \"demo@example.test\",\n  \"message\": \"Your simulated payment has been processed.\"\n}"},"url":{"raw":"{{notificationBaseUrl}}/api/notifications","host":["{{notificationBaseUrl}}"],"path":["api","notifications"]},"description":"Persists a simulated notification request; no external message is delivered."}}
+      ]
+    },
+    {
+      "name":"08 - Inventory Service (8088)",
+      "item":[
+        {"name":"Create product","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"productCode\": \"{{productCode}}\",\n  \"name\": \"{{productName}}\",\n  \"availableQuantity\": 20\n}"},"url":{"raw":"{{inventoryBaseUrl}}/api/products","host":["{{inventoryBaseUrl}}"],"path":["api","products"]},"description":"Create once; a duplicate product code may return 409."}},
+        {"name":"Get product","request":{"method":"GET","header":[],"url":{"raw":"{{inventoryBaseUrl}}/api/products/{{productCode}}","host":["{{inventoryBaseUrl}}"],"path":["api","products","{{productCode}}"]}}},
+        {"name":"Reserve inventory for order","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"orderId\": \"{{orderId}}\",\n  \"productCode\": \"{{productCode}}\",\n  \"quantity\": {{quantity}}\n}"},"url":{"raw":"{{inventoryBaseUrl}}/api/reservations","host":["{{inventoryBaseUrl}}"],"path":["api","reservations"]},"description":"Use a real orderId created by Merchant Order Service. The inventory API is not yet integrated with payment."}}
+      ]
+    }
+  ]
+}

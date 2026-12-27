@@ -27,7 +27,7 @@ public class VisaNetworkController {
     }
 
     @GetMapping("/transactions/{transactionId}")
-    public AuthorizationResponse getTransaction(@PathVariable UUID transactionId) {
+    public AuthorizationResponse getTransaction(@PathVariable("transactionId") UUID transactionId) {
         return routingService.get(transactionId);
     }
 }

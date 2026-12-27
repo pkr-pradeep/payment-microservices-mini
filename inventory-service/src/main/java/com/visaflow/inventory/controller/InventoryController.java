@@ -36,7 +36,7 @@ public class InventoryController {
     }
 
     @GetMapping("/products/{code}")
-    public ProductResponse getProduct(@PathVariable String code) {
+    public ProductResponse getProduct(@PathVariable("code") String code) {
         return inventoryService.getProduct(code);
     }
 

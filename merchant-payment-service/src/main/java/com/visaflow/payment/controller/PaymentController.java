@@ -26,7 +26,7 @@ public class PaymentController {
 
     @PostMapping("/orders/{orderId}/payments")
     public ResponseEntity<PaymentResponse> initiate(
-            @PathVariable UUID orderId, @Valid @RequestBody InitiatePaymentRequest request) {
+            @PathVariable("orderId") UUID orderId, @Valid @RequestBody InitiatePaymentRequest request) {
         PaymentResponse payment = paymentService.initiate(orderId, request);
         URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
                 .path("/api/payments/{id}").buildAndExpand(payment.paymentId()).toUri();
@@ -34,12 +34,12 @@ public class PaymentController {
     }
 
     @GetMapping("/payments/{paymentId}")
-    public PaymentResponse getPayment(@PathVariable UUID paymentId) {
+    public PaymentResponse getPayment(@PathVariable("paymentId") UUID paymentId) {
         return paymentService.get(paymentId);
     }
 
     @GetMapping("/transactions/{transactionId}")
-    public PaymentResponse getTransaction(@PathVariable UUID transactionId) {
+    public PaymentResponse getTransaction(@PathVariable("transactionId") UUID transactionId) {
         return paymentService.getByTransactionId(transactionId);
     }
 }
