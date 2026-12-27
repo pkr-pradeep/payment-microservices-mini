@@ -34,7 +34,7 @@ Each persistence-owning service has its own database configuration. Database URL
 
 ## Routing and authorization behavior
 
-VISA Network reads issuer prefixes and issuer URLs from `visa.routing.issuers` in its `application.yml`; environment placeholders allow endpoint overrides. It selects the first matching configured prefix. If no prefix matches it records `FAILED` / `UNKNOWN_ISSUER_RANGE`. If the selected issuer is unavailable, it records `FAILED` / `ISSUER_UNAVAILABLE`. It does not fail over to another issuer.
+VISA Network reads issuer prefixes and issuer URLs from `visa.routing.issuers` in its `application.properties`; environment placeholders allow endpoint overrides. It selects the first matching configured prefix. If no prefix matches it records `FAILED` / `UNKNOWN_ISSUER_RANGE`. If the selected issuer is unavailable, it records `FAILED` / `ISSUER_UNAVAILABLE`. It does not fail over to another issuer.
 
 An issuer declines unknown tokens, blocked accounts, amounts above its configured maximum, or amounts exceeding the account balance. Approval deducts the authorized amount from that issuer's account balance. Bank A and Bank B have separate databases and can use separate maximum authorization amounts.
 
