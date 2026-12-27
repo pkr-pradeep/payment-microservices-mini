@@ -30,7 +30,7 @@ Every hop is synchronous REST over HTTP. Payment, order, and network transaction
 | Notification | Simulated notification records |
 | Acquirer | No persistence in this iteration |
 
-Each persistence-owning service has its own database configuration. Database URLs and credentials are environment-supplied. No service accesses another service's database.
+Each persistence-owning service has its own database configuration. Its service-specific URL variable takes precedence over `DB_URL` (a fallback), and `DB_USERNAME` is environment-supplied. The database password is loaded once from the external file named by `DB_PASSWORD_FILE` before datasource initialization. No service accesses another service's database.
 
 ## Routing and authorization behavior
 

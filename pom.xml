@@ -11,6 +11,7 @@
 
     <modules>
         <module>visaflow-contracts</module>
+        <module>visaflow-database-config</module>
         <module>merchant-order-service</module>
         <module>merchant-payment-service</module>
         <module>acquirer-service</module>

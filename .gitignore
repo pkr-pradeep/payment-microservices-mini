@@ -1,0 +1,9 @@
+/target/
+**/target/
+/secrets/
+/visaflow-secrets/
+**/db-password.txt
+**/db-secrets.txt
+/start-service.bat
+/stop-service.bat
+/service-run.env
